@@ -163,6 +163,19 @@
   .corner.tl{top:-6px; left:-6px; border-right:none; border-bottom:none;}
   .corner.br{bottom:-6px; right:-6px; border-left:none; border-top:none;}
 
+  /* ---------- CONTACT FORM ---------- */
+  #contact-form{margin-top:18px; display:flex; flex-direction:column; gap:12px;}
+  #contact-form input, #contact-form textarea{
+    width:100%; background:var(--bg-alt); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--body); font-size:14px; padding:11px 13px; border-radius:var(--radius);
+    outline:none; transition:border-color .15s;
+  }
+  #contact-form input:focus, #contact-form textarea:focus{border-color:var(--accent-dim);}
+  #contact-form textarea{min-height:100px; resize:vertical;}
+  #contact-form button{border:none; cursor:pointer; width:100%; justify-content:center;}
+  #contact-form button:disabled{opacity:.6; cursor:not-allowed;}
+  #form-status{font-family:var(--mono); font-size:12.5px; min-height:16px;}
+
   /* ---------- SECTION SHELL ---------- */
   section{padding:76px 0; border-top:1px solid var(--line);}
   .section-head{margin-bottom:40px; max-width:60ch;}
@@ -560,7 +573,14 @@
       <div class="avail"><span class="dot"></span>Currently available</div>
       <h3>Open to AI/ML roles &amp; collaboration</h3>
       <p>Looking for internships, freelance builds, or anything AI/ML where I can keep learning by shipping. Reach out directly — I read everything myself.</p>
-      <a class="btn btn-primary" href="mailto:fawadwazir2020@gmail.com" style="width:100%; justify-content:center;">Send me an email</a>
+      <form id="contact-form">
+        <input type="hidden" name="access_key" value="d2176e8a-4099-48f7-a01c-1a9b7b883017">
+        <input type="text" name="name" placeholder="Your name" required>
+        <input type="email" name="email" placeholder="Your email" required>
+        <textarea name="message" placeholder="Message" required></textarea>
+        <button type="submit" id="submit-btn" class="btn btn-primary">Send Message</button>
+        <p id="form-status"></p>
+      </form>
     </div>
   </div>
 </section>
@@ -578,6 +598,41 @@
       a.addEventListener('click', function(){});
     });
   });
+
+  // contact form — submits to Web3Forms without reloading the page
+  var contactForm = document.getElementById('contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var btn = document.getElementById('submit-btn');
+      var status = document.getElementById('form-status');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      status.textContent = '';
+
+      try {
+        var res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(contactForm)
+        });
+        var result = await res.json();
+        if (result.success) {
+          status.textContent = "Message sent — I'll get back to you soon.";
+          status.style.color = 'var(--status)';
+          contactForm.reset();
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (err) {
+        status.textContent = 'Something went wrong — please try again.';
+        status.style.color = '#ff8a8a';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+      }
+    });
+  }
 </script>
 
 </body>
